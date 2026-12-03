@@ -33,7 +33,9 @@ namespace rendering_device {
     vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan11Features,            \
         vk::PhysicalDeviceVulkan12Features, vk::PhysicalDeviceVulkan13Features, \
         vk::PhysicalDeviceVulkan14Features,                                     \
-        vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT
+        vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT,                      \
+        vk::PhysicalDeviceAccelerationStructureFeaturesKHR,                     \
+        vk::PhysicalDeviceRayTracingPipelineFeaturesKHR
 
 class RenderingDeviceVulkan : public RenderingDevice {
 public:
@@ -48,6 +50,10 @@ public:
     std::shared_ptr<command_buffer::CommandBuffer>
                                         getRenderingCommandBuffer() override final;
     std::shared_ptr<mesh::TriangleMesh> createTriangleMesh() override final;
+    std::shared_ptr<ray_tracing::AccelerationStructure>
+        createAccelerationStructure() override final;
+    std::shared_ptr<uniform::UniformAccelerationStructure>
+        createUniformAccelerationStructure() override final;
     std::shared_ptr<uniform::UniformCollection>  createUniformCollection() override final;
     std::shared_ptr<uniform::UniformArray>       createUniformArray() override final;
     std::shared_ptr<texture::Texture>            createTexture() override final;

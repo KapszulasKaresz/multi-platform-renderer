@@ -34,18 +34,26 @@ rendering_device::RenderingDevice* RenderingApiVulkan::getMainRenderingDevice()
             .addExtension(vk::KHRSpirv14ExtensionName)
             .addExtension(vk::KHRSynchronization2ExtensionName)
             .addExtension(vk::KHRCreateRenderpass2ExtensionName)
+            .addExtension(vk::KHRAccelerationStructureExtensionName)
+            .addExtension(vk::KHRRayTracingPipelineExtensionName)
+            .addExtension(vk::KHRDeferredHostOperationsExtensionName)
             .setFeatures(
                 rendering_device::RenderingDeviceVulkan::FeatureChain{
                     { .features = { .samplerAnisotropy =
                                         true } }, // vk::PhysicalDeviceFeatures2
                     { .shaderDrawParameters =
                           true }, // vk::PhysicalDeviceVulkan11Features
-                    { .scalarBlockLayout = true }, // vk::PhysicalDeviceVulkan12Features
+                    { .scalarBlockLayout = true,
+                     .bufferDeviceAddress = true }, // vk::PhysicalDeviceVulkan12Features
                     { .synchronization2 = true,
                      .dynamicRendering = true }, // vk::PhysicalDeviceVulkan13Features
                     {}, // vk::PhysicalDeviceVulkan14Features
                     { .extendedDynamicState =
-                          true }  // vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT
+                          true }, // vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT
+                    { .accelerationStructure =
+                          true }, // vk::PhysicalDeviceAccelerationStructureFeaturesKHR
+                    { .rayTracingPipeline =
+                          true }  // vk::PhysicalDeviceRayTracingPipelineFeaturesKHR
         }
             )
             .setTargetMSAASamples(8)   // TODO making this a setting
@@ -80,6 +88,9 @@ void RenderingApiVulkan::createMainRenderingDeviceWindow(window::Window* f_windo
             .addExtension(vk::KHRSpirv14ExtensionName)
             .addExtension(vk::KHRSynchronization2ExtensionName)
             .addExtension(vk::KHRCreateRenderpass2ExtensionName)
+            .addExtension(vk::KHRAccelerationStructureExtensionName)
+            .addExtension(vk::KHRRayTracingPipelineExtensionName)
+            .addExtension(vk::KHRDeferredHostOperationsExtensionName)
             .setFeatures(
                 rendering_device::RenderingDeviceVulkan::FeatureChain{
                     { .features = { .sampleRateShading = true,
@@ -87,12 +98,17 @@ void RenderingApiVulkan::createMainRenderingDeviceWindow(window::Window* f_windo
                                         true } }, // vk::PhysicalDeviceFeatures2
                     { .shaderDrawParameters =
                           true }, // vk::PhysicalDeviceVulkan11Features
-                    { .scalarBlockLayout = true }, // vk::PhysicalDeviceVulkan12Features
+                    { .scalarBlockLayout = true,
+                     .bufferDeviceAddress = true }, // vk::PhysicalDeviceVulkan12Features
                     { .synchronization2 = true,
                      .dynamicRendering = true }, // vk::PhysicalDeviceVulkan13Features
                     {}, // vk::PhysicalDeviceVulkan14Features
                     { .extendedDynamicState =
-                          true }  // vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT
+                          true }, // vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT
+                    { .accelerationStructure =
+                          true }, // vk::PhysicalDeviceAccelerationStructureFeaturesKHR
+                    { .rayTracingPipeline =
+                          true }  // vk::PhysicalDeviceRayTracingPipelineFeaturesKHR
         }
             )
             .setWindow(f_window)
@@ -176,7 +192,8 @@ void RenderingApiVulkan::createInstance()
         auto l_layerProperties = m_context.enumerateInstanceLayerProperties();
         for (const auto& l_requiredLayer : m_validationLayers) {
             if (std::ranges::none_of(
-                    l_layerProperties, [l_requiredLayer](const auto& f_layerProperty) {
+                    l_layerProperties,
+                    [l_requiredLayer](const auto& f_layerProperty) {
                         return strcmp(f_layerProperty.layerName, l_requiredLayer) == 0;
                     }
                 ))

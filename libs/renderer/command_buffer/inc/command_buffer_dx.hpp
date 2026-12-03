@@ -2,6 +2,8 @@
 #define COMMAND_BUFFER_DX_HPP
 
 #include <array>
+#include <climits>
+#include <unordered_map>
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -55,6 +57,16 @@ public:
         uint32_t f_groupCountY,
         uint32_t f_groupCountZ
     ) override final;
+    CommandBufferDX& traceRays(
+        std::shared_ptr<material::Material> f_material,
+        render_target::RenderTarget* f_renderTarget,
+        uint32_t f_width,
+        uint32_t f_height
+    ) override final;
+    CommandBufferDX& copyRenderTarget(
+        render_target::RenderTarget* f_source,
+        render_target::RenderTarget* f_destination
+    ) override final;
     CommandBufferDX& syncStorageBuffer(
         uniform::UniformStorageBuffer* f_buffer
     ) override final;
@@ -100,6 +112,13 @@ protected:
         rendering_device::maxFramesInFlight>
                                                 m_commandLists{};
     Microsoft::WRL::ComPtr<ID3D12PipelineState> m_initialPipelineState{ nullptr };
+    std::unordered_map<ID3D12Resource*, UINT> m_copySourceDescriptors;
+    UINT m_copySamplerDescriptor{ UINT_MAX };
+    Microsoft::WRL::ComPtr<ID3D12RootSignature> m_copyRootSignature{ nullptr };
+    Microsoft::WRL::ComPtr<ID3DBlob> m_copyVertexShader{ nullptr };
+    Microsoft::WRL::ComPtr<ID3DBlob> m_copyPixelShader{ nullptr };
+    std::unordered_map<uint64_t, Microsoft::WRL::ComPtr<ID3D12PipelineState>>
+        m_copyPipelineStates;
 
     bool m_renderImGui{ false };
 };

@@ -21,6 +21,38 @@ Material& Material::setShader(std::string f_shaderPath)
     return *this;
 }
 
+Material& Material::setRayTracingAlbedoTextures(
+    std::vector<std::shared_ptr<texture::Texture>> f_textures
+)
+{
+    m_rayTracingAlbedoTextures = std::move(f_textures);
+    return *this;
+}
+
+Material& Material::setRayTracingNormalTextures(
+    std::vector<std::shared_ptr<texture::Texture>> f_textures
+)
+{
+    m_rayTracingNormalTextures = std::move(f_textures);
+    return *this;
+}
+
+Material& Material::setRayTracingMetallicRoughnessTextures(
+    std::vector<std::shared_ptr<texture::Texture>> f_textures
+)
+{
+    m_rayTracingMetallicRoughnessTextures = std::move(f_textures);
+    return *this;
+}
+
+Material& Material::setRayTracingGeometryBuffer(
+    std::shared_ptr<uniform::UniformStorageBuffer> f_buffer
+)
+{
+    m_rayTracingGeometryBuffer = std::move(f_buffer);
+    return *this;
+}
+
 Material& Material::copyMaterial(std::shared_ptr<Material> f_other)
 {
     m_original = f_other;
@@ -44,6 +76,10 @@ Material& Material::copyMaterial(std::shared_ptr<Material> f_other)
     for (int index = 0; index < f_other->m_uniformStorageBuffers.size(); ++index) {
         m_uniformStorageBuffers.push_back(f_other->m_uniformStorageBuffers[index]);
         // TODO not deep copy if needed
+    }
+
+    for (const auto& l_uniform : f_other->m_uniformAccelerationStructures) {
+        m_uniformAccelerationStructures.push_back(l_uniform);
     }
 
     return *this;
@@ -101,6 +137,30 @@ std::shared_ptr<uniform::UniformStorageBuffer> Material::getUniformStorageBuffer
     }
 
     throw std::runtime_error("Material::getUniformStorageBuffer(...) Uniform not found.");
+}
+
+Material& Material::addUniformAccelerationStructure(
+    std::shared_ptr<uniform::UniformAccelerationStructure> f_uniform
+)
+{
+    m_uniformAccelerationStructures.push_back(std::move(f_uniform));
+    return *this;
+}
+
+std::shared_ptr<uniform::UniformAccelerationStructure>
+    Material::getUniformAccelerationStructure(std::string_view f_name)
+{
+    auto l_it = std::find_if(
+        m_uniformAccelerationStructures.begin(),
+        m_uniformAccelerationStructures.end(),
+        [&](const auto& f_member) { return f_member->getName() == f_name; }
+    );
+    if (l_it != m_uniformAccelerationStructures.end()) {
+        return *l_it;
+    }
+    throw std::runtime_error(
+        "Material::getUniformAccelerationStructure(...) Uniform not found."
+    );
 }
 
 Material& Material::addUniformArray(std::shared_ptr<uniform::UniformArray> f_uniformArray)
